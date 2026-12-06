@@ -33,7 +33,7 @@
         android:roundIcon="@drawable/lock_icon"
         android:appComponentFactory="androidx.core.app.CoreComponentFactory">
         <activity
-            android:exported="true"
+            android:exported="false"
             android:name="com.android.applocker.AuthenticateActivity"
             android:excludeFromRecents="true"
             android:clearTaskOnLaunch="true"
