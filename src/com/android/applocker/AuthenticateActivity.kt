@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.lifecycleScope
 import com.android.axion.sandbox.security.SecurityType
 import com.android.axion.sandbox.security.SandboxSecurityManager
@@ -41,7 +42,7 @@ class AuthenticateActivity : ComponentActivity() {
     private lateinit var securityManager: SandboxSecurityManager
     private var packageName: String? = null
     private var userId: Int = 0
-    private var appLabel: String = "App"
+    private lateinit var appLabel: String
 
     private var authState: AuthState = AuthState.IDLE
     private var biometricCancellationSignal: CancellationSignal? = null
@@ -78,7 +79,7 @@ class AuthenticateActivity : ComponentActivity() {
 
         appLabel = intent.getStringExtra(EXTRA_APP_LABEL)
             ?: packageName
-            ?: "App"
+            ?: getString(R.string.applocker_default_app_label)
 
         securityManager = SandboxSecurityManager(this)
 
@@ -191,15 +192,17 @@ class AuthenticateActivity : ComponentActivity() {
         if (authState != AuthState.IDLE || isFinishing) return
         authState = AuthState.PROMPT_SHOWING
 
-        val negativeButtonText = when (securitySnapshot.value?.securityType) {
-            SecurityType.PIN -> "Use PIN"
-            SecurityType.PASSWORD -> "Use Password"
-            SecurityType.PATTERN -> "Use Pattern"
-            else -> "Cancel"
-        }
+        val negativeButtonText = getString(
+            when (securitySnapshot.value?.securityType) {
+                SecurityType.PIN -> R.string.applocker_use_pin
+                SecurityType.PASSWORD -> R.string.applocker_use_password
+                SecurityType.PATTERN -> R.string.applocker_use_pattern
+                else -> android.R.string.cancel
+            }
+        )
 
         val prompt = BiometricPrompt.Builder(this)
-            .setTitle("Unlock $appLabel")
+            .setTitle(getString(R.string.applocker_unlock_title, appLabel))
             .setNegativeButton(negativeButtonText, mainExecutor) { _, _ ->
                 if (authState == AuthState.PROMPT_SHOWING) authState = AuthState.IDLE
             }
@@ -365,7 +368,7 @@ fun AuthenticateScreen(
         }
     }
 
-    val promptText = "Enter your Sandbox credential to unlock $appLabel"
+    val promptText = stringResource(R.string.applocker_unlock_prompt, appLabel)
     
     when (securityType) {
         SecurityType.PIN -> {
